@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.convert.converter.Converter;
 
 @Slf4j
-public class StringToIpPort implements Converter<String, IpPort> {
+public class StringToIpPortConverter implements Converter<String, IpPort> {
 
     @Override
     public IpPort convert(String source) {
