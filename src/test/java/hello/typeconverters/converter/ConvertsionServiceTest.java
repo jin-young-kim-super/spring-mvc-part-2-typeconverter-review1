@@ -15,7 +15,7 @@ public class ConvertsionServiceTest {
         DefaultConversionService conversionService = new DefaultConversionService();
         conversionService.addConverter(new StringToIntegerConverter());
         conversionService.addConverter(new IntegerToStringConverter());
-        conversionService.addConverter(new StringToIpPort());
+        conversionService.addConverter(new StringToIpPortConverter());
         conversionService.addConverter(new IpPortToStringConverter());
 
         /**

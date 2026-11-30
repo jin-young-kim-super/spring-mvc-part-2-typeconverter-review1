@@ -1,5 +1,6 @@
 package hello.typeconverters.controller;
 
+import hello.typeconverters.type.IpPort;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,6 +35,13 @@ public class HelloController {
         // 스프링은 HTTP 요청 파라미터의 경우 내부에서 자동으로 문자열을 Integer 타입으로 형변환
         // -> 스프링 타입 컨버터가 적용된 거임!(API의 경우는 HttpMessageConverter가 적용)
         System.out.println("data = " + data);
+        return "ok";
+    }
+
+    @GetMapping("ip-port")
+    public String ipPort(@RequestParam IpPort ipPort) {
+        System.out.println("ipPort.getIp() = " + ipPort.getIp());
+        System.out.println("ipPort.getPort() = " + ipPort.getPort());
         return "ok";
     }
 }

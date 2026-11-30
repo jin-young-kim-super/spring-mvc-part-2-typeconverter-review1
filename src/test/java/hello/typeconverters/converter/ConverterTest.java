@@ -30,7 +30,7 @@ public class ConverterTest {
 
     @Test
     void StringToIpPort() {
-        StringToIpPort converter = new StringToIpPort();
+        StringToIpPortConverter converter = new StringToIpPortConverter();
         IpPort result = converter.convert("127.0.0.1:8080");
         assertThat(result).isEqualTo(new IpPort("127.0.0.1", 8080));
     }
