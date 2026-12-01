@@ -1,0 +1,58 @@
+스프링이 제공하는 기본 포맷터
+스프링은 자바에서 기본으로 제공하는 타입들에 대해 수 많은 포맷터를 기본으로 제공한다.
+IDE에서 Formatter 인터페이스의 구현 클래스를 찾아보면 수 많은 날짜나 시간 관련 포맷터가 제공되는 것을 확인
+할 수 있다.
+그런데 포맷터는 기본 형식이 지정되어 있기 때문에, 객체의 각 필드마다 다른 형식으로 포맷을 지정하기는 어렵다.
+스프링은 이런 문제를 해결하기 위해 애노테이션 기반으로 원하는 형식을 지정해서 사용할 수 있는 매우 유용한 포맷터
+두 가지를 기본으로 제공한다.
+@NumberFormat : 숫자 관련 형식 지정 포맷터 사용, NumberFormatAnnotationFormatterFactory
+@DateTimeFormat : 날짜 관련 형식 지정 포맷터 사용, 
+Jsr310DateTimeFormatAnnotationFormatterFactory
+
+[위 설명 해설]
+"포맷터는 기본 형식이 지정되어 있기 때문에, 객체의 각 필드마다 다른 형식으로 포맷을 지정하기는 어렵다."
+-> 
+상황: 한 객체 안에 같은 타입(LocalDateTime)의 필드가 2개 있을 때!
+ : 쇼핑몰의 Order(주문) 객체에 '주문 일시'와 '배송 예정일'이라는 두 개의 필드가 있다고 가정해 봅시다. 
+두 필드 모두 자바의 LocalDateTime 타입을 사용합니다.
+그런데 화면(UI)이나 API 요구사항에 따라 각각 다른 형식으로 입출력하고 싶습니다.
+• orderDate (주문 일시): 2026-12-02 14:30:00 (년-월-일 시:분:초)
+• deliveryDate (배송 예정일): 2026/12/05 (년/월/일)
+ex)
+public class Order {
+    private LocalDateTime orderDate;    // "2026-12-02 14:30:00" 형식을 원함
+    private LocalDateTime deliveryDate; // "2026/12/05" 형식을 원함
+}
+
+그래서 우리가 Formatter<LocalDateTime>으로 포맷터를 만들어서 등록을 했다고 하자!
+만약 이떄 우리가 포맷터를 "2026-12-02 14:30:00"형식으로 지정을 하였다면 스프링은 LocalDateTime을 볼 때마다 "2026-12-02 14:30:00"형식으로만 바꿀 것이다. 
+결과적으로 deliveryDate에 "2026/12/05"라는 문자열이 들어오면, 기본 포맷터의 형식(yyyy-MM-dd HH:mm:ss)과 맞지 않아 변환 예외(에러)가 발생합니다
+즉, 타입(LocalDateTime) 단위로 하나의 규칙만 적용되므로, 필드별 개별 설정이 불가능합니다
+
+
+해결책: @DateTimeFormat과 @NumberFormat
+스프링은 이 문제를 해결하기 위해, 타입이 아니라 필드에 붙은 애노테이션의 속성(pattern)을 읽어서 
+[동적]으로 포맷을 바꿔주는 특별한 포맷터(AnnotationFormatterFactory)를 제공합니다.
+
+에노테이션 기반 Formatter를 사용하면 좋은점(동적으로 Format을 지정할 수 있는 점은 제외)
+-> 우리는 저번 시간에 컨버터의 우선 순위에 의해 포매터가 적용안 되는 점 때문에 아래처럼 주석처리를 해줘야 했다.
+그떄 난 이런 생각이 들었다. 그럼 어떨 때는 그 컨버터를 사용하고 싶을 때는 어떻게 하지? 무조건 등록된 포맷터만 적용될 텐데??
+근데 에노테이션을 사용하면 그 문제가 해결이 된다. 만약에 컨트롤러에서 포맷터를 사용하고 싶은 대상에는 에노테이션을 붙여 주고
+그게 아니라 우리가 주석 처리한 컨버터를 적용하고 싶을 때는 그냥 포맷터 에노테이션을 빼기만 하면된다.
+
+@Configuration
+public class WebConfig implements WebMvcConfigurer {
+
+    @Override
+    public void addFormatters(FormatterRegistry registry) {
+        // 우선순위에 의해서 포맷터가 적용되기 않기 때문엥 아래 2줄 주석 처리
+        // -> 스프링의 우선 순위 : 컨버터 > 포맷터
+        //registry.addConverter(new StringToIntegerConverter());
+        //registry.addConverter(new IntegerToStringConverter());
+        registry.addConverter(new StringToIpPortConverter());
+        registry.addConverter(new IpPortToStringConverter());
+
+        // 포맷터 추가(문자열 <-> 숫자)
+        registry.addFormatter(new MyNumberFormatter());
+    }
+}
